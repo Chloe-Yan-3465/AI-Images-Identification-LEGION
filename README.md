@@ -10,7 +10,7 @@
 | `localization` | LEGION-LE | `mask.png`、`explanation.json` | 原始定位实验 |
 | `tiled`（仅 `mask` 分支） | 先分类，合成图再按图块运行 LEGION-LE | 分类结果、拼接 mask、解释 | 实验性；尚待 GPU 实测 |
 
-`score_synthetic` 是模型分数，未经过概率校准；mask 覆盖率不是“图片由 AI 生成的比例”。当前 XMU Demo 阈值 `0.5619306862354279` 来自训练图，不应视作跨数据集通用阈值。
+`score_synthetic` 是模型分数，未经过概率校准；mask 覆盖率不是“图片由 AI 生成的比例”。当前 XMU Demo 阈值 `0.5619306862354279` 来自训练图，不应视作跨数据集通用阈值。`mask` 分支将 `LEGION_INFER_MODE=tiled` 后，先对全部输入做整图分类；只有 `synthetic` 才依次送入四个相互重叠 20% 的图块定位，按像素并集合成整图 mask。`real` 和 `uncertain` 不显示 mask。分类和定位分别运行，避免双模型同时占显存，GPU 推理仍需实测。
 
 ## 当前 AutoDL 实例启动
 

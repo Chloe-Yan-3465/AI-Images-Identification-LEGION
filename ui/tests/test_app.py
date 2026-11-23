@@ -170,3 +170,34 @@ def test_classification_result_is_separate_from_mask_coverage(tmp_path):
     assert result["artifact_coverage"] is None
     assert result["has_mask"] is False
 
+
+
+def test_tiled_mode_runs_classifier_then_localizer_sequentially(tmp_path):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    client, _, base = make_client(tmp_path, gpu=True)
+    classifier = base.legion_root / "classify.py"
+    classifier.write_text("", encoding="utf-8")
+    model = tmp_path / "clip"
+    model.mkdir()
+    localization_model = tmp_path / "legion_le"
+    localization_model.mkdir()
+    checkpoint = tmp_path / "head.pt"
+    checkpoint.write_bytes(b"placeholder")
+    settings = replace(base, infer_mode="tiled", classifier_script=classifier,
+                       classifier_model=model, classifier_checkpoint=checkpoint,
+                       localization_model=localization_model)
+    app = create_app(settings, gpu_checker=lambda: (True, "test GPU"))
+    client = TestClient(app)
+    (settings.input_dir / "image.png").write_bytes(png_bytes())
+    with patch("app.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="ok", stderr="")) as run:
+        assert client.post("/api/infer").status_code == 202
+        for _ in range(100):
+            if client.get("/api/infer/status").json()["status"] == "done":
+                break
+            time.sleep(0.01)
+        assert client.get("/api/infer/status").json()["status"] == "done"
+        assert run.call_count == 2
+        assert str(classifier) in run.call_args_list[0].args[0]
+        assert "--tiled" in run.call_args_list[1].args[0]

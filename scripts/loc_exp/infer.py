@@ -3,6 +3,9 @@ import cv2
 import json
 import bleach
 import argparse
+import os
+import numpy as np
+from pathlib import Path
 import torch
 from tqdm import tqdm
 from torch.utils.data import DataLoader, DistributedSampler
@@ -17,6 +20,7 @@ from model.llava.mm_utils import tokenizer_image_token
 from model.SAM.utils.transforms import ResizeLongestSide
 from tools.utils import DEFAULT_IM_END_TOKEN, DEFAULT_IM_START_TOKEN, DEFAULT_IMAGE_TOKEN, IMAGE_TOKEN_INDEX
 from PIL import Image
+from scripts.loc_exp.tiling import tile_boxes, merge_masks, select_tiled_inputs
 
 
 def parse_args():
@@ -25,6 +29,7 @@ def parse_args():
     parser.add_argument("--hf_model_path", required=True, help="The directory to your legion ckpt")
     parser.add_argument("--image_dir", required=False, default="./inference_data", help="The directory containing images to run inference.")
     parser.add_argument("--output_dir", required=True, help="The directory to store the inference result.")
+    parser.add_argument("--tiled", action="store_true", help="Only synthetic-classified images; infer four overlapping tiles sequentially.")
 
     parser.add_argument("--image_size", default=1024, type=int, help="image size")
     parser.add_argument("--model_max_length", default=512, type=int)
@@ -121,6 +126,11 @@ def custom_collate_fn(batch):
 if __name__ == "__main__":
 
     args = parse_args()
+    if args.tiled:
+        eligible = select_tiled_inputs(Path(args.image_dir), Path(args.output_dir))
+        if not eligible:
+            print("No synthetic images to localize.", flush=True)
+            raise SystemExit(0)
     transformers_logging.set_verbosity_error()
     if args.gpu_memory_fraction is not None:
         if not 0 < args.gpu_memory_fraction <= 1:
@@ -165,6 +175,8 @@ if __name__ == "__main__":
     # Create DDP Dataset
     img_dir = args.image_dir
     dataset = GCGEvalDDP(img_dir)
+    if args.tiled:
+        dataset.image_ids = eligible
     distributed_sampler = DistributedSampler(dataset, num_replicas=args.world_size, rank=args.rank, shuffle=False) if args.distributed else None
     dataloader = DataLoader(dataset, batch_size=args.batch_size_per_gpu, num_workers=args.num_workers,
                             sampler=distributed_sampler, collate_fn=custom_collate_fn)
@@ -175,14 +187,33 @@ if __name__ == "__main__":
         image_id, image_path = image_id[0], image_path[0]
         raw_img = cv2.imread(image_path)
 
-        torch.cuda.reset_peak_memory_stats()
-        result_caption, pred_masks, phrases, generation_info = inference(
-            model, instruction, raw_img.astype(np.uint8), tokenizer, clip_image_processor, transform, args
-        )
-
-        pred_masks_tensor = pred_masks[0].cpu()
-        binary_pred_masks = pred_masks_tensor > 0
-        pred_mask = torch.any(binary_pred_masks, dim=0).int()
+        if raw_img is None:
+            raise ValueError(f"cannot read image: {image_path}")
+        if args.tiled:
+            height, width = raw_img.shape[:2]
+            tiles = []
+            captions = []
+            tile_meta = []
+            for box in tile_boxes(width, height):
+                x0, y0, x1, y1 = box
+                torch.cuda.reset_peak_memory_stats()
+                caption, masks, _, metadata = inference(
+                    model, instruction, raw_img[y0:y1, x0:x1].astype(np.uint8),
+                    tokenizer, clip_image_processor, transform, args
+                )
+                tile_mask = torch.any(masks[0].cpu() > 0, dim=0).to(torch.uint8).numpy() * 255
+                tiles.append((box, Image.fromarray(tile_mask, mode="L")))
+                captions.append(caption)
+                tile_meta.append({"box_xyxy": box, **metadata})
+            pred_mask = merge_masks((width, height), tiles)
+            result_caption = "\n".join(f"图块 {index + 1}: {caption}" for index, caption in enumerate(captions))
+            generation_info = {"tiled": True, "overlap": 0.2, "tiles": tile_meta}
+        else:
+            torch.cuda.reset_peak_memory_stats()
+            result_caption, pred_masks, phrases, generation_info = inference(
+                model, instruction, raw_img.astype(np.uint8), tokenizer, clip_image_processor, transform, args
+            )
+            pred_mask = Image.fromarray((torch.any(pred_masks[0].cpu() > 0, dim=0).to(torch.uint8).numpy() * 255), mode="L")
 
         # save
         save_dir = os.path.join(args.output_dir,image_id)
@@ -198,6 +229,4 @@ if __name__ == "__main__":
             json.dump(generation_info, f, indent=2)
 
         # localization results
-        pred_mask = (pred_mask.numpy() * 255).astype(np.uint8)
-        pred_mask = Image.fromarray(pred_mask, mode='L')
         pred_mask.save(os.path.join(save_dir, "mask.png"))

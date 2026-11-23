@@ -41,7 +41,7 @@ function setStatus(kind, text) {
 function updateInferButton() {
   inferBtn.disabled = isInferring || !inferenceAvailable;
   inferBtn.textContent = isInferring ? "推理中…" : inferenceAvailable
-    ? (inferMode === "classification" ? "执行整图检测" : "执行定位与解释") : "当前不可推理";
+    ? (inferMode === "classification" ? "执行整图检测" : (inferMode === "tiled" ? "分类并分块定位" : "执行定位与解释")) : "当前不可推理";
   dropzone.classList.toggle("disabled", isInferring);
   dropzone.style.pointerEvents = isInferring ? "none" : "";
   dropzone.style.opacity = isInferring ? "0.6" : "";

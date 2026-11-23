@@ -39,6 +39,7 @@ class Settings:
     classifier_checkpoint: Optional[Path] = None
     classifier_low_threshold: Optional[float] = None
     classifier_high_threshold: float = 0.9
+    localization_model: Path = Path("/root/autodl-tmp/models/legion_LE")
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -60,6 +61,7 @@ class Settings:
             classifier_checkpoint=Path(os.getenv("LEGION_CLASSIFIER_CHECKPOINT", str(legion_root / "training_runs" / "clip_head_progan_full_seed20261107" / "latest_head.pt"))),
             classifier_low_threshold=float(os.environ["LEGION_CLASSIFIER_LOW_THRESHOLD"]) if os.getenv("LEGION_CLASSIFIER_LOW_THRESHOLD") else None,
             classifier_high_threshold=float(os.getenv("LEGION_CLASSIFIER_HIGH_THRESHOLD", "0.9")),
+            localization_model=Path(os.getenv("LEGION_LOCALIZATION_MODEL", "/root/autodl-tmp/models/legion_LE")),
         )
 
 
@@ -121,17 +123,19 @@ def create_app(
     def inference_health() -> dict:
         gpu_ok, gpu_message = gpu_checker()
         missing = []
-        if settings.infer_mode == "classification":
+        if settings.infer_mode in {"classification", "tiled"}:
             if not settings.classifier_script or not settings.classifier_script.is_file():
                 missing.append("分类脚本不存在")
             if not settings.classifier_model or not settings.classifier_model.is_dir():
                 missing.append("CLIP 模型不存在")
             if not settings.classifier_checkpoint or not settings.classifier_checkpoint.is_file():
                 missing.append("分类权重不存在")
-        elif settings.infer_mode == "localization":
+        if settings.infer_mode in {"localization", "tiled"}:
             if not settings.infer_script.is_file():
                 missing.append("定位脚本不存在")
-        else:
+            if not settings.localization_model.is_dir():
+                missing.append("LEGION 定位权重不存在")
+        if settings.infer_mode not in {"classification", "localization", "tiled"}:
             missing.append("推理模式非法")
         if not settings.legion_env.is_dir():
             missing.append("LEGION Conda 环境不存在")
@@ -158,7 +162,7 @@ def create_app(
             str(settings.legion_env),
             "--no-capture-output",
         ]
-        if settings.infer_mode == "classification":
+        if settings.infer_mode in {"classification", "tiled"}:
             command += [
                 "python", str(settings.classifier_script),
                 "--input-dir", str(settings.input_dir),
@@ -180,6 +184,19 @@ def create_app(
                 check=False,
             )
             output = (proc.stdout or "") + (proc.stderr or "")
+            if proc.returncode == 0 and settings.infer_mode == "tiled":
+                tiled_command = [
+                    "/root/miniconda3/bin/conda", "run", "-p", str(settings.legion_env),
+                    "--no-capture-output", "bash", str(settings.infer_script), "--tiled",
+                ]
+                tiled_env = os.environ.copy()
+                tiled_env.update(LEGION_INPUT_DIR=str(settings.input_dir), LEGION_OUTPUT_DIR=str(settings.output_dir), LEGION_LOCALIZATION_MODEL=str(settings.localization_model))
+                tiled_proc = subprocess.run(
+                    tiled_command, cwd=settings.legion_root, env=tiled_env,
+                    capture_output=True, text=True, check=False,
+                )
+                output += "\n===== tiled localization =====\n" + (tiled_proc.stdout or "") + (tiled_proc.stderr or "")
+                proc = tiled_proc
             append_inference_log(output)
             with application.state.infer_lock:
                 if proc.returncode == 0:
