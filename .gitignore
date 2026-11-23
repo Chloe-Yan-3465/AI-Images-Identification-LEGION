@@ -1,0 +1,45 @@
+# Local settings and credentials
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+
+# Models, uploaded images, datasets, outputs and run histories
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+/dataset/
+/inference_data/
+/outputs/
+/training_runs/
+/eval_runs/
+/assets/images/
+/docs/
+
+# Vendor build and reference-only material
+/third_party/mmcv/build/
+/third_party/mmcv/docs/
+/third_party/mmcv/tests/
+/third_party/mmcv/examples/
+
+# Logs and transient files
+*.log
+*.log.*
+*.tmp
+*.swp
+*~

@@ -1,0 +1,5 @@
+# ui/ 被单独作为 Git 仓库时，仍保护本地凭据和虚拟环境。
+.env
+.env.*
+!.env.example
+.venv/

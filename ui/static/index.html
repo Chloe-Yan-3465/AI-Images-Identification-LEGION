@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEGION · 图像检测 Demo</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <h1>LEGION · 图像检测 Demo</h1>
+        <p>整图真假检测；已有定位与解释结果仍可查看</p>
+      </div>
+    </div>
+    <div class="status" id="statusBadge">检查服务…</div>
+  </header>
+
+  <div class="notice">
+    当前模型为小样本 Demo：训练图片上的成绩不能代表新图片的准确率。模型分数未校准，不可当作 AI 生成概率；定位 Mask 的覆盖率也不是真假概率。
+  </div>
+
+  <main class="layout">
+    <div class="col-left">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. 上传图片</h2>
+          <span class="hint">jpg / png / bmp / webp · 单张 ≤ 20MiB</span>
+        </div>
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/bmp,image/webp" hidden />
+          <div class="dropzone-inner">
+            <div class="drop-icon">＋</div>
+            <p>点击或拖拽图片到此处上传</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>2. 待推理图片</h2>
+          <span class="hint" id="imgCount">0 张</span>
+        </div>
+        <ul class="image-list" id="imageList"></ul>
+        <div class="actions">
+          <button class="btn primary" id="inferBtn" disabled>检查推理环境…</button>
+          <span class="infer-msg" id="inferMsg"></span>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-right">
+      <section class="panel result-panel">
+        <div class="panel-head">
+          <h2>3. 检测结果</h2>
+          <span class="hint" id="resultCount">0 条</span>
+        </div>
+        <div class="results" id="results"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

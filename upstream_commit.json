@@ -1,0 +1,101 @@
+{
+  "sha": "d21535dd45f6fea509337a83095966f0b86ac924",
+  "node_id": "C_kwDOOKozptoAKGQyMTUzNWRkNDVmNmZlYTUwOTMzN2E4MzA5NTk2NmYwYjg2YWM5MjQ",
+  "commit": {
+    "author": {
+      "name": "kanghengrui",
+      "email": "kanghengrui@pjlab.org.cn",
+      "date": "2025-10-22T08:27:42Z"
+    },
+    "committer": {
+      "name": "kanghengrui",
+      "email": "kanghengrui@pjlab.org.cn",
+      "date": "2025-10-22T08:27:42Z"
+    },
+    "message": "upload weights for artifact loacalization and explanation",
+    "tree": {
+      "sha": "ce6529fbea8965ae017d75f0ffbea2e16b9dd2d7",
+      "url": "https://api.github.com/repos/opendatalab/LEGION/git/trees/ce6529fbea8965ae017d75f0ffbea2e16b9dd2d7"
+    },
+    "url": "https://api.github.com/repos/opendatalab/LEGION/git/commits/d21535dd45f6fea509337a83095966f0b86ac924",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/opendatalab/LEGION/commits/d21535dd45f6fea509337a83095966f0b86ac924",
+  "html_url": "https://github.com/opendatalab/LEGION/commit/d21535dd45f6fea509337a83095966f0b86ac924",
+  "comments_url": "https://api.github.com/repos/opendatalab/LEGION/commits/d21535dd45f6fea509337a83095966f0b86ac924/comments",
+  "author": {
+    "login": "hengrui0516",
+    "id": 109007198,
+    "node_id": "U_kgDOBn9RXg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/109007198?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/hengrui0516",
+    "html_url": "https://github.com/hengrui0516",
+    "followers_url": "https://api.github.com/users/hengrui0516/followers",
+    "following_url": "https://api.github.com/users/hengrui0516/following{/other_user}",
+    "gists_url": "https://api.github.com/users/hengrui0516/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/hengrui0516/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/hengrui0516/subscriptions",
+    "organizations_url": "https://api.github.com/users/hengrui0516/orgs",
+    "repos_url": "https://api.github.com/users/hengrui0516/repos",
+    "events_url": "https://api.github.com/users/hengrui0516/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/hengrui0516/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "hengrui0516",
+    "id": 109007198,
+    "node_id": "U_kgDOBn9RXg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/109007198?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/hengrui0516",
+    "html_url": "https://github.com/hengrui0516",
+    "followers_url": "https://api.github.com/users/hengrui0516/followers",
+    "following_url": "https://api.github.com/users/hengrui0516/following{/other_user}",
+    "gists_url": "https://api.github.com/users/hengrui0516/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/hengrui0516/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/hengrui0516/subscriptions",
+    "organizations_url": "https://api.github.com/users/hengrui0516/orgs",
+    "repos_url": "https://api.github.com/users/hengrui0516/repos",
+    "events_url": "https://api.github.com/users/hengrui0516/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/hengrui0516/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "ddce30e0944f70630ad29b5a6088703149e85b5a",
+      "url": "https://api.github.com/repos/opendatalab/LEGION/commits/ddce30e0944f70630ad29b5a6088703149e85b5a",
+      "html_url": "https://github.com/opendatalab/LEGION/commit/ddce30e0944f70630ad29b5a6088703149e85b5a"
+    }
+  ],
+  "stats": {
+    "total": 7,
+    "additions": 4,
+    "deletions": 3
+  },
+  "files": [
+    {
+      "sha": "7a3ba8698deaa93bc70cfa708d1097cb2f6fe8b7",
+      "filename": "README.md",
+      "status": "modified",
+      "additions": 4,
+      "deletions": 3,
+      "changes": 7,
+      "blob_url": "https://github.com/opendatalab/LEGION/blob/d21535dd45f6fea509337a83095966f0b86ac924/README.md",
+      "raw_url": "https://github.com/opendatalab/LEGION/raw/d21535dd45f6fea509337a83095966f0b86ac924/README.md",
+      "contents_url": "https://api.github.com/repos/opendatalab/LEGION/contents/README.md?ref=d21535dd45f6fea509337a83095966f0b86ac924",
+      "patch": "@@ -19,9 +19,10 @@\n </div> -->\n \n ## 📢 Latest News\n-- **[2025.9.25]**: 🔥 **LEGION has been accepted as a \"Highlight\" paper at ICCV 2025!** 🎉🎉🎉 Our model weights are being organized and are expected to be released within a week.\n-- **[2025.3.21]**: 🔥 Now, **SynthScars dataset is available** on HuggingFace. Click [here](https://huggingface.co/datasets/khr0516/SynthScars) to download it.\n-- **[2025.3.20]**: 🔥 We have released our paper on arXiv. Check out the paper [here](https://arxiv.org/pdf/2503.15264).\n+- **[2025.10.22]**: 🔥 Due to storage changes, unfortunately I can’t locate the original final weights. However, I'm able to find intermediate [weights](https://huggingface.co/khr0516/legion_LE) that can perform artifact localization and explanation. Please do it yourself for the detection task.\n+- **[2025.07.24]**: 🔥 **LEGION has been accepted as a \"Highlight\" paper at ICCV 2025!** 🎉🎉🎉\n+- **[2025.03.21]**: 🔥 Now, **SynthScars dataset is available** on HuggingFace. Click [here](https://huggingface.co/datasets/khr0516/SynthScars) to download it.\n+- **[2025.03.20]**: We have released our paper on arXiv. Check out the paper [here](https://arxiv.org/pdf/2503.15264).\n \n ## <img id=\"painting_icon\" width=\"3%\" src=\"assets/icons/robot.png\"> &nbsp;Overview\n "
+    }
+  ]
+}
