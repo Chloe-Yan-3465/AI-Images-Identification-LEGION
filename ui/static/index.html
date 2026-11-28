@@ -3,34 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LEGION · 图像检测 Demo</title>
+  <title>AI图像真伪鉴别系统</title>
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <span class="dot"></span>
-      <div>
-        <h1>LEGION · 图像检测 Demo</h1>
-        <p>整图真假检测；已有定位与解释结果仍可查看</p>
-      </div>
+      <h1>AI图像真伪鉴别系统</h1>
     </div>
-    <div class="status" id="statusBadge">检查服务…</div>
+    <div class="status" id="statusBadge">就绪</div>
   </header>
 
-  <div class="notice">
-    当前模型为小样本 Demo：训练图片上的成绩不能代表新图片的准确率。模型分数未校准，不可当作 AI 生成概率；定位 Mask 的覆盖率也不是真假概率。
+  <div class="notice-bar">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="opacity: 0.7;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    温馨提示：AI检测存在一定的误判可能，检测结果仅供辅助参考。
   </div>
 
-  <main class="layout">
+  <div class="layout">
     <div class="col-left">
       <section class="panel">
         <div class="panel-head">
           <h2>1. 上传图片</h2>
-          <span class="hint">jpg / png / bmp / webp · 单张 ≤ 20MiB</span>
+          <span class="hint">jpg / png / bmp / webp</span>
         </div>
         <div class="dropzone" id="dropzone">
-          <input type="file" id="fileInput" multiple accept="image/jpeg,image/png,image/bmp,image/webp" hidden />
+          <input type="file" id="fileInput" multiple accept="image/*" hidden />
           <div class="dropzone-inner">
             <div class="drop-icon">＋</div>
             <p>点击或拖拽图片到此处上传</p>
@@ -45,7 +43,7 @@
         </div>
         <ul class="image-list" id="imageList"></ul>
         <div class="actions">
-          <button class="btn primary" id="inferBtn" disabled>检查推理环境…</button>
+          <button class="btn primary" id="inferBtn">开始检测</button>
           <span class="infer-msg" id="inferMsg"></span>
         </div>
       </section>
@@ -60,7 +58,7 @@
         <div class="results" id="results"></div>
       </section>
     </div>
-  </main>
+  </div>
 
   <script src="/app.js"></script>
 </body>

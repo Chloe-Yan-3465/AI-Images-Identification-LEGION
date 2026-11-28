@@ -44,6 +44,18 @@ tmux attach -t legion_ui
 
 若页面可打开却不能推理，先查 `/api/health` 的 `message`，再核对 GPU、环境、检查点与配置。切换模式或权重后需重启 UI。定位脚本入口为 [scripts/loc_exp/infer.sh](scripts/loc_exp/infer.sh)，当前保守配置为 256 生成 token、batch 1、worker 0、单进程 CUDA 分配上限 90%。
 
+## final 分支新版界面
+
+`final` 基于 `mask` 分支，采用定稿 UI：正式页面的 HTML、CSS 与交付压缩包中的 `static/` 原文件逐字节一致，JavaScript 仅适配原有接口、分类结果及错误处理。启动方式和后端配置沿用上文，直接打开网页使用，**没有用户名、密码或登录步骤**。
+
+点击“开始检测”会调用原有推理流程；实际模式仍由 `ui/.env` 的 `LEGION_INFER_MODE` 决定。如需先分类再分块定位，设置 `tiled` 后重启服务。此次前端替换没有更改本机环境文件、模型、阈值或生成 token 参数。
+
+页面“AI 生成 / 非 AI / 不确定”取自整图分类结果。白色 mask 表示疑似 AI 痕迹，覆盖率只说明定位区域大小；空 mask 不会改变整图分类结论。没有 mask 时显示“暂无 Mask”，缺少分类结果时显示“未知”。
+
+解释文本保留定稿的 Google 在线翻译（英语到简体中文），需要浏览器能够访问该接口；失败时回退原文。轮询间隔仍为 2000ms。压缩包中的 `preview.html` 是预览样例，不作为服务入口；其中的后端、依赖和启动脚本也未替换现有实现。
+
+本次验收仅执行静态检查：JavaScript 语法、HTML/CSS 与交付版本一致性、DOM/资源/API 引用、后端 Python 语法及差异审查；未启动服务或执行 GPU 推理。静态检查记录见 [ui/STATIC_CHECKS.md](ui/STATIC_CHECKS.md)。
+
 ## 实验结果及解释
 
 | 实验 | 结果 | 可说明的范围 |

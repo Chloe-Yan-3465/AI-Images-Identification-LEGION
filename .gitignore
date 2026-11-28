@@ -43,3 +43,7 @@ venv/
 *.tmp
 *.swp
 *~
+
+# Original UI delivery archive and local verification artifacts
+/AI识别 (1).zip
+/ui/.checks/

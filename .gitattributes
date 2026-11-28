@@ -1,0 +1,3 @@
+# Preserve the approved HTML/CSS bytes, including original CRLF line endings.
+ui/static/index.html -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ui/static/style.css -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
